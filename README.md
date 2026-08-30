@@ -33,7 +33,10 @@ For every audio file, only the **empty** tags below are filled in:
 | Contributing artists   | The artist (1st-level) folder name (ID3 `TPE1`)   |
 | Album artist           | The artist (1st-level) folder name (ID3 `TPE2`)   |
 
-Tags that already contain a value are left untouched.
+Tags that already contain a value are left untouched — with one exception:
+a **Title of `Track N`** (e.g. `Track 1`, `Track 07`) is a generic placeholder
+some rippers stamp in, so it is treated as empty and replaced with the real song
+name from the file name. Genuine titles are never overwritten.
 
 ## Usage
 

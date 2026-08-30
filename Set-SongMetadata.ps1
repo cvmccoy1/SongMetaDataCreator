@@ -126,6 +126,17 @@ function Test-EmptyArray {
     return $true
 }
 
+function Test-UnsetTitle {
+    <#
+        A Title counts as "unset" if it is blank OR a generic ripper placeholder
+        like "Track 1" / "Track 07" — those are overwritten with the real song
+        name derived from the file name. Genuine titles are left untouched.
+    #>
+    param([string] $Value)
+    if ([string]::IsNullOrWhiteSpace($Value)) { return $true }
+    return ($Value -match '^\s*Track\s*\d+\s*$')
+}
+
 # --------------------------------------------------------------- validation ---
 
 if (-not (Test-Path -LiteralPath $RootPath -PathType Container)) {
@@ -195,7 +206,8 @@ foreach ($artist in $artistFolders) {
                 $applied = @()
 
                 # Title -----------------------------------------------------------
-                if ((Test-EmptyString $tag.Title) -and -not (Test-EmptyString $songTitle)) {
+                # Blank titles and "Track N" placeholders are (over)written.
+                if ((Test-UnsetTitle $tag.Title) -and -not (Test-EmptyString $songTitle)) {
                     $logRows.Add([pscustomobject]@{ File = $rel; Field = 'Title'; OldValue = $tag.Title; NewValue = $songTitle })
                     $tag.Title = $songTitle
                     $applied += "Title='$songTitle'"; $changed = $true; $fields++
