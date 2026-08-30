@@ -1,0 +1,6 @@
+# TagLib# is auto-downloaded on first run; no need to commit the binary.
+lib/
+
+# Local logs / test output
+*.csv
+TestRoot/
