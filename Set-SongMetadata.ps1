@@ -126,6 +126,29 @@ function Test-EmptyArray {
     return $true
 }
 
+function ConvertTo-NiceCase {
+    <#
+        Title-cases any ALL-CAPS word so only its first letter stays capitalised
+        (e.g. "MORE THAN A FEELING" -> "More Than A Feeling",
+        "DON'T RAIN ON MY PARADE" -> "Don't Rain On My Parade").
+        Words that are already mixed/lower case (e.g. "MacArthur") are left as-is.
+    #>
+    param([string] $Text)
+    if ([string]::IsNullOrWhiteSpace($Text)) { return $Text }
+
+    $evaluator = {
+        param([System.Text.RegularExpressions.Match] $m)
+        $w = $m.Value
+        # Only transform words that are entirely upper case.
+        if ($w -ceq $w.ToUpperInvariant()) {
+            return $w.Substring(0, 1).ToUpperInvariant() + $w.Substring(1).ToLowerInvariant()
+        }
+        return $w
+    }
+    # A "word" is a letter followed by any letters/apostrophes (keeps "DON'T" whole).
+    return [regex]::Replace($Text, "\p{L}[\p{L}']*", $evaluator)
+}
+
 function Test-UnsetTitle {
     <#
         A Title counts as "unset" if it is blank OR a generic ripper placeholder
@@ -203,6 +226,11 @@ foreach ($artist in $artistFolders) {
                     $trackNum  = 0
                 }
 
+                # Tidy ALL-CAPS words in the values we write (Title, Album, artist).
+                $songTitle  = ConvertTo-NiceCase $songTitle
+                $albumNice  = ConvertTo-NiceCase $albumName
+                $artistNice = ConvertTo-NiceCase $artistName
+
                 $applied = @()
 
                 # Title -----------------------------------------------------------
@@ -222,23 +250,23 @@ foreach ($artist in $artistFolders) {
 
                 # Album -----------------------------------------------------------
                 if (Test-EmptyString $tag.Album) {
-                    $logRows.Add([pscustomobject]@{ File = $rel; Field = 'Album'; OldValue = $tag.Album; NewValue = $albumName })
-                    $tag.Album = $albumName
-                    $applied += "Album='$albumName'"; $changed = $true; $fields++
+                    $logRows.Add([pscustomobject]@{ File = $rel; Field = 'Album'; OldValue = $tag.Album; NewValue = $albumNice })
+                    $tag.Album = $albumNice
+                    $applied += "Album='$albumNice'"; $changed = $true; $fields++
                 }
 
                 # Contributing artists (Performers / TPE1) ------------------------
                 if (Test-EmptyArray $tag.Performers) {
-                    $logRows.Add([pscustomobject]@{ File = $rel; Field = 'Performers'; OldValue = ($tag.Performers -join ';'); NewValue = $artistName })
-                    $tag.Performers = @($artistName)
-                    $applied += "Performers='$artistName'"; $changed = $true; $fields++
+                    $logRows.Add([pscustomobject]@{ File = $rel; Field = 'Performers'; OldValue = ($tag.Performers -join ';'); NewValue = $artistNice })
+                    $tag.Performers = @($artistNice)
+                    $applied += "Performers='$artistNice'"; $changed = $true; $fields++
                 }
 
                 # Album artist (AlbumArtists / TPE2) ------------------------------
                 if (Test-EmptyArray $tag.AlbumArtists) {
-                    $logRows.Add([pscustomobject]@{ File = $rel; Field = 'AlbumArtists'; OldValue = ($tag.AlbumArtists -join ';'); NewValue = $artistName })
-                    $tag.AlbumArtists = @($artistName)
-                    $applied += "AlbumArtists='$artistName'"; $changed = $true; $fields++
+                    $logRows.Add([pscustomobject]@{ File = $rel; Field = 'AlbumArtists'; OldValue = ($tag.AlbumArtists -join ';'); NewValue = $artistNice })
+                    $tag.AlbumArtists = @($artistNice)
+                    $applied += "AlbumArtists='$artistNice'"; $changed = $true; $fields++
                 }
 
                 if ($changed) {

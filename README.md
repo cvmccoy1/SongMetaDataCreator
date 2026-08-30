@@ -33,6 +33,11 @@ For every audio file, only the **empty** tags below are filled in:
 | Contributing artists   | The artist (1st-level) folder name (ID3 `TPE1`)   |
 | Album artist           | The artist (1st-level) folder name (ID3 `TPE2`)   |
 
+Any **ALL-CAPS word** in a value the script writes is tidied so only its first
+letter stays capitalised (e.g. `MORE THAN A FEELING` becomes `More Than A Feeling`,
+`DON'T RAIN` becomes `Don't Rain`). Words that are already mixed case (like
+`MacArthur`) are left alone. Note this also lower-cases acronyms (`YMCA` → `Ymca`).
+
 Tags that already contain a value are left untouched — with one exception:
 a **Title of `Track N`** (e.g. `Track 1`, `Track 07`) is a generic placeholder
 some rippers stamp in, so it is treated as empty and replaced with the real song
